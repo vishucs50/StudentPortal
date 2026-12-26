@@ -1,0 +1,20 @@
+[Unit]
+Description=ExamShield portal
+After=network.target
+
+[Service]
+User=examshield
+Group=examshield
+WorkingDirectory=/opt/examshield
+EnvironmentFile=/opt/examshield/.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/node /opt/examshield/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

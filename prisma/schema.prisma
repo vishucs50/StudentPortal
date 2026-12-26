@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String             @id @default(cuid())
+  email      String             @unique
+  name       String
+  role       String
+  hash       String
+  lab        Boolean            @default(false)
+  locked     DateTime?
+  sessions   Session[]
+  teaching   Examination[]
+  enrollment Enrollment[]
+  incidents  SecurityIncident[]
+}
+
+model Session {
+  id      String   @id @default(uuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+  device  String
+  expires DateTime
+  last    DateTime @default(now())
+}
+
+model Examination {
+  id        String                @id @default(cuid())
+  subject   String
+  code      String
+  facultyId String
+  faculty   User                  @relation(fields: [facultyId], references: [id])
+  students  Enrollment[]
+  resources ExaminationResource[]
+  start     DateTime
+  end       DateTime
+  release   DateTime
+}
+
+model Enrollment {
+  examId String
+  userId String
+  exam   Examination @relation(fields: [examId], references: [id])
+  user   User        @relation(fields: [userId], references: [id])
+
+  @@id([examId, userId])
+}
+
+model ExaminationResource {
+  examId  String
+  kind    String
+  exam    Examination @relation(fields: [examId], references: [id])
+  content Bytes
+
+  @@id([examId, kind])
+}
+
+model LoginAttempt {
+  id      Int      @id @default(autoincrement())
+  email   String
+  success Boolean
+  time    DateTime @default(now())
+
+  @@index([email, time])
+}
+
+model AuditLog {
+  id       Int      @id @default(autoincrement())
+  userId   String
+  role     String
+  action   String
+  resource String
+  time     DateTime @default(now())
+  ip       String
+  device   String
+  status   Int
+  decision String
+  origin   String
+
+  @@index([userId, time])
+}
+
+model SecurityIncident {
+  id       Int      @id @default(autoincrement())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  type     String
+  severity String
+  reason   String
+  resource String
+  ip       String
+  origin   String
+  time     DateTime @default(now())
+  status   String   @default("Open")
+
+  @@index([userId, time])
+}
+
+model SecurityTestRun {
+  id       Int      @id @default(autoincrement())
+  scenario String
+  expected String
+  observed String
+  wanted   Int
+  actual   Int
+  duration Int
+  passed   Boolean
+  time     DateTime @default(now())
+}
+
+model LabLease {
+  scenario String   @id
+  until    DateTime
+}
